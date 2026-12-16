@@ -33,7 +33,13 @@ public:
 #if defined(PUARA_SCORE_CLOCK)
   using tick = halp::tick_musical;
 
-  void prepare(halp::setup info) { m_rate = info.rate; }
+  // Clears `pending`: score calls update() on every port when it creates the
+  // node, so the default value of the input would count as a first message.
+  void prepare(halp::setup info)
+  {
+    m_rate = info.rate;
+    pending = false;
+  }
 
   void operator()(halp::tick_musical t)
   {
