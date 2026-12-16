@@ -16,7 +16,7 @@ void Jab3D_Avnd::run(double time_ms)
   if(impl.x.window() != static_cast<std::size_t>(inputs.window.value))
     impl.window(static_cast<std::size_t>(inputs.window.value));
 
-  if(!std::exchange(pending, false))
+  if(!std::exchange(pending, 0u))
     return;
 
   impl.update(inputs.accel_3D.value, static_cast<long>(time_ms));

@@ -14,7 +14,7 @@ void Jab1D_Avnd::run(double time_ms)
   if(impl.window() != static_cast<std::size_t>(inputs.window.value))
     impl.window(static_cast<std::size_t>(inputs.window.value));
 
-  if(!std::exchange(pending, false))
+  if(!std::exchange(pending, 0u))
     return;
 
   outputs.output_1d
