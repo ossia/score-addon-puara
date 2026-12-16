@@ -168,6 +168,7 @@ target_sources(score_addon_puara
   3rdparty/puara-gestures/include/puara/descriptors/jab.h
   3rdparty/puara-gestures/include/puara/descriptors/roll.h
   3rdparty/puara-gestures/include/puara/descriptors/shake.h
+  3rdparty/puara-gestures/include/puara/descriptors/sweep.h
   3rdparty/puara-gestures/include/puara/descriptors/tilt.h
   3rdparty/puara-gestures/include/puara/descriptors/touchArrayGestureDetector.h
 
@@ -523,6 +524,16 @@ avnd_addon_object(
   SOURCES
 Puara/Shake.hpp
     Puara/Shake.cpp)
+
+avnd_addon_object(
+  BASE score_addon_puara
+  C_NAME puara_sweep
+  CLASS SweepAvnd
+  NAMESPACE puara_gestures::objects
+  BACKENDS ${PUARA_STANDALONE_BACKENDS}
+  SOURCES
+    Puara/SweepAvnd.hpp
+    Puara/SweepAvnd.cpp)
 
 if(COMMAND score_register_license)
   score_register_license(puara-gestures URL "https://github.com/Puara/puara-gestures" FILES "${CMAKE_CURRENT_SOURCE_DIR}/3rdparty/puara-gestures/LICENSE")
