@@ -730,6 +730,16 @@ avnd_addon_object(
     Puara/TiltRollAvnd.hpp
     Puara/TiltRollAvnd.cpp)
 
+avnd_addon_object(
+  BASE score_addon_puara
+  C_NAME puara_touch_array_avnd
+  CLASS TouchArrayAvnd
+  NAMESPACE puara_gestures::objects
+  BACKENDS ${PUARA_STANDALONE_BACKENDS}
+  SOURCES
+    Puara/TouchArrayAvnd.hpp
+    Puara/TouchArrayAvnd.cpp)
+
 if(COMMAND score_register_license)
   score_register_license(puara-gestures URL "https://github.com/Puara/puara-gestures" FILES "${CMAKE_CURRENT_SOURCE_DIR}/3rdparty/puara-gestures/LICENSE")
   score_register_license(IMU_Sensor_Fusion FILES "${CMAKE_CURRENT_SOURCE_DIR}/3rdparty/puara-gestures/3rdparty/IMU_Sensor_Fusion/LICENSE.md")

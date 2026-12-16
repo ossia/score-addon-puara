@@ -37,6 +37,7 @@ This addon adds the following processes in your library, under categories such a
 - Sweep: Detects large and quick changes of a continuous signal, such as an arm that drops or a fader thrown to one end.
 - Tilt: Calculates the tilt orientation angle from full IMU sensor data.
 - Tilt Roll: Tilt and roll from an accelerometer alone.
+- Touch Array Gestures: Touch averages, brush and rub on an array of touch sensors.
 
 # Events and states
 
