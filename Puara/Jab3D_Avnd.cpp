@@ -1,27 +1,29 @@
 #include "Jab3D_Avnd.hpp"
 
+#include <utility>
+
 namespace puara_gestures::objects
 {
 
-void Jab3D_Avnd::operator()()
+void Jab3D_Avnd::run(double time_ms)
 {
-  // 1. Get input values
-  const puara_gestures::Coord3D& current_accel = inputs.accel_3D;
-  const float desired_threshold_float = inputs.jab_threshold;
+  outputs.jab_x.value.reset();
+  outputs.jab_y.value.reset();
+  outputs.jab_z.value.reset();
 
-  // 2. Update parameters of the underlying puara_gestures::Jab objects
-  const int threshold_to_set = desired_threshold_float;
-  impl.x.threshold = threshold_to_set;
-  impl.y.threshold = threshold_to_set;
-  impl.z.threshold = threshold_to_set;
+  impl.threshold(inputs.jab_threshold.value);
+  impl.minInterval(static_cast<unsigned long>(inputs.min_interval.value));
+  if(impl.x.window() != static_cast<std::size_t>(inputs.window.value))
+    impl.window(static_cast<std::size_t>(inputs.window.value));
 
-  impl.update(current_accel.x, current_accel.y, current_accel.z);
+  if(!std::exchange(pending, false))
+    return;
 
-  // 4. Getting the calculated 3D jab vec ...
-  const auto calculated_jab_vector = impl.current_value();
-
-  // 5. Setting the 3D output port
-  outputs.output_3d = calculated_jab_vector;
+  impl.update(inputs.accel_3D.value, static_cast<long>(time_ms));
+  outputs.output_3d = impl.current_value();
+  outputs.jab_x.value = event(impl.x.trigger, impl.x.direction * impl.x.intensity);
+  outputs.jab_y.value = event(impl.y.trigger, impl.y.direction * impl.y.intensity);
+  outputs.jab_z.value = event(impl.z.trigger, impl.z.direction * impl.z.intensity);
 }
 
 }

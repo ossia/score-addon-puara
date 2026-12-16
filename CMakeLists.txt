@@ -187,6 +187,7 @@ target_sources(score_addon_puara
 
   3rdparty/puara-gestures/src/puara_gestures.cpp
 
+  Puara/gesture_process.hpp
   Puara/halp_utils.hpp
   3rdparty/extras/PeakDetector.h
   3rdparty/extras/PeakDetector.cpp
@@ -240,6 +241,11 @@ else()
 endif()
 
 target_link_libraries(score_addon_puara PUBLIC BioData)
+
+# Selects the clock of the timed gestures, see Puara/gesture_process.hpp.
+if(AVND_ADDON_SCORE)
+  target_compile_definitions(score_addon_puara PUBLIC PUARA_SCORE_CLOCK)
+endif()
 
 avnd_addon_object(
   BASE score_addon_puara
