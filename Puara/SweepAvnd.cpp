@@ -26,7 +26,7 @@ void SweepAvnd::run(double time_ms)
       break;
   }
 
-  if(!std::exchange(pending, false))
+  if(!std::exchange(pending, 0u))
     return;
 
   outputs.output = impl.update(inputs.input.value, static_cast<long>(time_ms));

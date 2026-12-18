@@ -164,10 +164,25 @@ target_sources(score_addon_puara
   3rdparty/puara-gestures/3rdparty/IMU_Sensor_Fusion/imu_orientation.h
   3rdparty/puara-gestures/3rdparty/IMU_Sensor_Fusion/imu_orientation.cpp
 
+  3rdparty/puara-gestures/include/puara/descriptors/breath.h
+  3rdparty/puara-gestures/include/puara/descriptors/brushRub.h
   3rdparty/puara-gestures/include/puara/descriptors/button.h
+  3rdparty/puara-gestures/include/puara/descriptors/derivative.h
+  3rdparty/puara-gestures/include/puara/descriptors/envelope.h
+  3rdparty/puara-gestures/include/puara/descriptors/freefall.h
+  3rdparty/puara-gestures/include/puara/descriptors/heading.h
+  3rdparty/puara-gestures/include/puara/descriptors/impact.h
   3rdparty/puara-gestures/include/puara/descriptors/jab.h
+  3rdparty/puara-gestures/include/puara/descriptors/multitouch.h
+  3rdparty/puara-gestures/include/puara/descriptors/pointer.h
+  3rdparty/puara-gestures/include/puara/descriptors/rhythm.h
+  3rdparty/puara-gestures/include/puara/descriptors/ribbon.h
   3rdparty/puara-gestures/include/puara/descriptors/roll.h
+  3rdparty/puara-gestures/include/puara/descriptors/segmenter.h
   3rdparty/puara-gestures/include/puara/descriptors/shake.h
+  3rdparty/puara-gestures/include/puara/descriptors/simple_tilt_roll.h
+  3rdparty/puara-gestures/include/puara/descriptors/spin.h
+  3rdparty/puara-gestures/include/puara/descriptors/stillness.h
   3rdparty/puara-gestures/include/puara/descriptors/sweep.h
   3rdparty/puara-gestures/include/puara/descriptors/tilt.h
   3rdparty/puara-gestures/include/puara/descriptors/touchArrayGestureDetector.h
@@ -534,6 +549,196 @@ avnd_addon_object(
   SOURCES
     Puara/SweepAvnd.hpp
     Puara/SweepAvnd.cpp)
+
+avnd_addon_object(
+  BASE score_addon_puara
+  C_NAME puara_breath
+  CLASS BreathAvnd
+  NAMESPACE puara_gestures::objects
+  BACKENDS ${PUARA_STANDALONE_BACKENDS}
+  SOURCES
+    Puara/BreathAvnd.hpp
+    Puara/BreathAvnd.cpp)
+
+avnd_addon_object(
+  BASE score_addon_puara
+  C_NAME puara_brush_rub
+  CLASS BrushRubAvnd
+  NAMESPACE puara_gestures::objects
+  BACKENDS ${PUARA_STANDALONE_BACKENDS}
+  SOURCES
+    Puara/BrushRubAvnd.hpp
+    Puara/BrushRubAvnd.cpp)
+
+avnd_addon_object(
+  BASE score_addon_puara
+  C_NAME puara_derivative
+  CLASS DerivativeAvnd
+  NAMESPACE puara_gestures::objects
+  BACKENDS ${PUARA_STANDALONE_BACKENDS}
+  SOURCES
+    Puara/DerivativeAvnd.hpp
+    Puara/DerivativeAvnd.cpp)
+
+avnd_addon_object(
+  BASE score_addon_puara
+  C_NAME puara_envelope
+  CLASS EnvelopeAvnd
+  NAMESPACE puara_gestures::objects
+  BACKENDS ${PUARA_STANDALONE_BACKENDS}
+  SOURCES
+    Puara/EnvelopeAvnd.hpp
+    Puara/EnvelopeAvnd.cpp)
+
+avnd_addon_object(
+  BASE score_addon_puara
+  C_NAME puara_freefall
+  CLASS FreefallAvnd
+  NAMESPACE puara_gestures::objects
+  BACKENDS ${PUARA_STANDALONE_BACKENDS}
+  SOURCES
+    Puara/FreefallAvnd.hpp
+    Puara/FreefallAvnd.cpp)
+
+avnd_addon_object(
+  BASE score_addon_puara
+  C_NAME puara_heading
+  CLASS HeadingAvnd
+  NAMESPACE puara_gestures::objects
+  BACKENDS ${PUARA_STANDALONE_BACKENDS}
+  SOURCES
+    Puara/HeadingAvnd.hpp
+    Puara/HeadingAvnd.cpp)
+
+avnd_addon_object(
+  BASE score_addon_puara
+  C_NAME puara_impact
+  CLASS ImpactAvnd
+  NAMESPACE puara_gestures::objects
+  BACKENDS ${PUARA_STANDALONE_BACKENDS}
+  SOURCES
+    Puara/ImpactAvnd.hpp
+    Puara/ImpactAvnd.cpp)
+
+avnd_addon_object(
+  BASE score_addon_puara
+  C_NAME puara_multitouch
+  CLASS MultiTouchAvnd
+  NAMESPACE puara_gestures::objects
+  BACKENDS ${PUARA_STANDALONE_BACKENDS}
+  SOURCES
+    Puara/MultiTouchAvnd.hpp
+    Puara/MultiTouchAvnd.cpp)
+
+avnd_addon_object(
+  BASE score_addon_puara
+  C_NAME puara_pointer
+  CLASS PointerAvnd
+  NAMESPACE puara_gestures::objects
+  BACKENDS ${PUARA_STANDALONE_BACKENDS}
+  SOURCES
+    Puara/PointerAvnd.hpp
+    Puara/PointerAvnd.cpp)
+
+avnd_addon_object(
+  BASE score_addon_puara
+  C_NAME puara_pointer_sphere
+  CLASS PointerSphereAvnd
+  NAMESPACE puara_gestures::objects
+  BACKENDS ${PUARA_STANDALONE_BACKENDS}
+  SOURCES
+    Puara/PointerSphereAvnd.hpp
+    Puara/PointerSphereAvnd.cpp)
+
+avnd_addon_object(
+  BASE score_addon_puara
+  C_NAME puara_pointer_plane
+  CLASS PointerPlaneAvnd
+  NAMESPACE puara_gestures::objects
+  BACKENDS ${PUARA_STANDALONE_BACKENDS}
+  SOURCES
+    Puara/PointerPlaneAvnd.hpp
+    Puara/PointerPlaneAvnd.cpp)
+
+avnd_addon_object(
+  BASE score_addon_puara
+  C_NAME puara_rhythm
+  CLASS RhythmAvnd
+  NAMESPACE puara_gestures::objects
+  BACKENDS ${PUARA_STANDALONE_BACKENDS}
+  SOURCES
+    Puara/RhythmAvnd.hpp
+    Puara/RhythmAvnd.cpp)
+
+avnd_addon_object(
+  BASE score_addon_puara
+  C_NAME puara_ribbon
+  CLASS RibbonAvnd
+  NAMESPACE puara_gestures::objects
+  BACKENDS ${PUARA_STANDALONE_BACKENDS}
+  SOURCES
+    Puara/RibbonAvnd.hpp
+    Puara/RibbonAvnd.cpp)
+
+avnd_addon_object(
+  BASE score_addon_puara
+  C_NAME puara_segmenter
+  CLASS SegmenterAvnd
+  NAMESPACE puara_gestures::objects
+  BACKENDS ${PUARA_STANDALONE_BACKENDS}
+  SOURCES
+    Puara/SegmenterAvnd.hpp
+    Puara/SegmenterAvnd.cpp)
+
+avnd_addon_object(
+  BASE score_addon_puara
+  C_NAME puara_spin
+  CLASS SpinAvnd
+  NAMESPACE puara_gestures::objects
+  BACKENDS ${PUARA_STANDALONE_BACKENDS}
+  SOURCES
+    Puara/SpinAvnd.hpp
+    Puara/SpinAvnd.cpp)
+
+avnd_addon_object(
+  BASE score_addon_puara
+  C_NAME puara_spin_3d
+  CLASS Spin3DAvnd
+  NAMESPACE puara_gestures::objects
+  BACKENDS ${PUARA_STANDALONE_BACKENDS}
+  SOURCES
+    Puara/Spin3DAvnd.hpp
+    Puara/Spin3DAvnd.cpp)
+
+avnd_addon_object(
+  BASE score_addon_puara
+  C_NAME puara_stillness
+  CLASS StillnessAvnd
+  NAMESPACE puara_gestures::objects
+  BACKENDS ${PUARA_STANDALONE_BACKENDS}
+  SOURCES
+    Puara/StillnessAvnd.hpp
+    Puara/StillnessAvnd.cpp)
+
+avnd_addon_object(
+  BASE score_addon_puara
+  C_NAME puara_tilt_roll
+  CLASS TiltRollAvnd
+  NAMESPACE puara_gestures::objects
+  BACKENDS ${PUARA_STANDALONE_BACKENDS}
+  SOURCES
+    Puara/TiltRollAvnd.hpp
+    Puara/TiltRollAvnd.cpp)
+
+avnd_addon_object(
+  BASE score_addon_puara
+  C_NAME puara_touch_array_avnd
+  CLASS TouchArrayAvnd
+  NAMESPACE puara_gestures::objects
+  BACKENDS ${PUARA_STANDALONE_BACKENDS}
+  SOURCES
+    Puara/TouchArrayAvnd.hpp
+    Puara/TouchArrayAvnd.cpp)
 
 if(COMMAND score_register_license)
   score_register_license(puara-gestures URL "https://github.com/Puara/puara-gestures" FILES "${CMAKE_CURRENT_SOURCE_DIR}/3rdparty/puara-gestures/LICENSE")
