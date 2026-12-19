@@ -1,5 +1,7 @@
 #include "Roll.hpp"
 
+#include <algorithm>
+
 namespace puara_gestures::objects
 {
 void Roll::operator()(halp::tick t)
@@ -24,6 +26,7 @@ void Roll::operator()(halp::tick t)
   }
   if(smooth_enabled)
   {
+    impl.smoother.size = static_cast<std::size_t>(std::max(1, inputs.smooth_window.value));
     current_roll_rad = impl.smooth(current_roll_rad);
   }
   if(wrap_enabled)
