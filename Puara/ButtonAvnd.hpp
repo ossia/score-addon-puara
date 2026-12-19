@@ -15,13 +15,14 @@ public:
   halp_meta(
       description,
       "Extracts features like press, hold, tap, double-tap, and triple-tap from a "
-      "button input.")
+      "button input. The button is pressed while Input is at or above Threshold, so "
+      "for a signal from -1 to 1, a threshold of 0.5 counts the upper quarter.")
   halp_meta(manual_url, "https://github.com/Puara/puara-gestures/")
   halp_meta(uuid, "e5cbc939-0df0-4256-bcfa-38ec67fb6fcd")
 
   struct
   {
-    halp::val_port<"Input", int> button_input{0};
+    halp::val_port<"Input", float> button_input{0.0f};
     halp::knob_f32<"Threshold", halp::range{0.0, 10.0, 1.0}> threshold_param;
     halp::knob_f32<"Count Interval (ms)", halp::range{50.0, 1000.0, 200.0}>
         count_interval_param;
