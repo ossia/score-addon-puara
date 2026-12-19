@@ -13,7 +13,15 @@ public:
   halp_meta(name, "Walker")
   halp_meta(category, "Control/Generators")
   halp_meta(c_name, "puara_walker_avnd")
-  halp_meta(description, "Simulates a walker on a globe based on angle and velocity.")
+  halp_meta(
+      description,
+      "Simulates a walker on a globe. Angle is a compass bearing in degrees (0 is "
+      "north, 90 is east). Each time the process runs (each audio buffer in score), "
+      "the walker moves Velocity degrees while keeping that bearing. A constant "
+      "bearing other than east or west therefore spirals toward a pole, where the "
+      "longitude changes quickly, and a bearing that points to the pole keeps the "
+      "walker near it. Inputs keep their last value, so the walker keeps moving "
+      "until Velocity is 0.")
   halp_meta(uuid, "d307f85a-5d70-4882-901f-f748ed4fe8f6")
 
   struct
