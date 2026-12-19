@@ -23,7 +23,7 @@ public:
   struct
   {
     halp::val_port<"Acceleration", puara_gestures::Coord3D> accel;
-    halp::val_port<"Gyrosocope", puara_gestures::Coord3D> gyro;
+    halp::val_port<"Gyroscope", puara_gestures::Coord3D> gyro;
     halp::val_port<"Magnetometer", puara_gestures::Coord3D> mag;
   } inputs;
 
