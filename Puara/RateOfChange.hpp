@@ -7,7 +7,7 @@
 #include <cmath>
 
 #include <cstddef>
-#include <vector>
+#include <boost/circular_buffer.hpp>
 
 namespace puara_gestures::objects
 {
@@ -108,12 +108,10 @@ private:
     double t;  // absolute time since start (seconds)
   };
 
-  // ring buffer storage
-  std::vector<Sample> _buf;
+  // window of samples, oldest first
+  boost::circular_buffer<Sample> _buf;
   const std::size_t _physCap = 1000000; // physical capacity (allocated size)
   std::size_t _cap = 0;                 // logical max samples (for sample count mode)
-  std::size_t _head = 0;                // index of oldest in ring
-  std::size_t _size = 0;       // number of valid samples in window (<= _physCap)
   double _sumDt = 0.0;         // sum of dt for all samples except the oldest
   double _sumTime = 0.0;       // total time span of window (sum of all dt)
   double _maxTime = 1.0;       // maximum time window (seconds)
@@ -128,7 +126,7 @@ private:
   // drop the oldest sample from the window
   void drop_oldest_sample();
 
-  // push one new sample (x, dt) into the ring buffer
+  // push one new sample (x, dt) into the window
   void push(float x, double dt);
 
   // enforce window policy based on current mode
