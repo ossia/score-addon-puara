@@ -16,7 +16,8 @@ public:
   halp_meta(
       description,
       "Calculates the roll angle of a device using motion sensors, with optional "
-      "unwrapping, smoothing, and wrapping.")
+      "unwrapping, smoothing, and wrapping. Smoothing averages the last Smooth window "
+      "values, one per audio buffer.")
   halp_meta(manual_url, "https://github.com/Puara/puara-gestures/")
   halp_meta(uuid, "c8060aec-462b-4e3c-bb43-fa8fd1d4cdec")
 
@@ -28,6 +29,9 @@ public:
     halp::toggle<"Enable Unwrap", halp::toggle_setup{.init = true}> enable_unwrap;
     halp::toggle<"Enable Smooth", halp::toggle_setup{.init = true}> enable_smooth;
     halp::toggle<"Enable Wrap", halp::toggle_setup{.init = false}> enable_wrap;
+
+    // After the other controls, so that documents saved before it keep their ports.
+    halp::spinbox_i32<"Smooth window", halp::range{1, 1000, 50}> smooth_window;
   } inputs;
 
   struct
