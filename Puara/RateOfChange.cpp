@@ -10,28 +10,24 @@ namespace puara_gestures::objects
 // tiny guard for denominator: avoid division by zero
 static constexpr double kDtEps = 1e-12;
 
-//==============Ring-buffer helpers==================//
+//==============Window helpers==================//
 // returns the nth newest sample, n = 0 is newest
 const RateOfChange::Sample& RateOfChange::nth_newest_sample(std::size_t n) const
 {
-  const std::size_t pos = (_head + _size - 1 - n) % _physCap;
-  return _buf[pos];
+  return _buf[_buf.size() - 1 - n];
 }
 
 // drop the oldest sample from the window
 void RateOfChange::drop_oldest_sample()
 {
-  if(_size <= 1)
+  if(_buf.size() <= 1)
     return; // keep at least one sample for holding value
 
-  std::size_t new_head = (_head + 1) % _physCap;
+  // the next sample becomes the oldest, so its dt is excluded from the denominator
+  _sumDt -= _buf[1].dt;
+  _sumTime -= _buf[1].dt;
 
-  // new oldest is at new_head, so its dt becomes excluded from denominator
-  _sumDt -= _buf[new_head].dt;
-  _sumTime -= _buf[new_head].dt;
-
-  _head = new_head;
-  --_size;
+  _buf.pop_front();
 }
 
 //==================Push sample into buffer=============================//
@@ -43,15 +39,13 @@ void RateOfChange::push(float x, double dt)
   _lastValueTime = _totalTime + dt;
 
   // If physically full, drop oldest (but keep at least 1)
-  if(_size == _physCap)
+  if(_buf.full())
   {
     drop_oldest_sample();
   }
 
-  // Append at tail (newest sample)
-  const std::size_t tail = (_head + _size) % _physCap;
-  _buf[tail] = {x, dt, _totalTime + dt};
-  ++_size;
+  // Append the newest sample
+  _buf.push_back({x, dt, _totalTime + dt});
 
   // dt of newly added sample contributes to sums
   _sumDt += dt;
@@ -71,7 +65,7 @@ void RateOfChange::apply_window_policy()
     if(_cap < 2)
       _cap = 2;
 
-    while(_size > _cap)
+    while(_buf.size() > _cap)
     {
       drop_oldest_sample();
     }
@@ -83,17 +77,15 @@ void RateOfChange::apply_window_policy()
       _maxTime = kDtEps;
 
     // We always need at least 1 sample (the held value)
-    if(_size == 0)
+    if(_buf.empty())
       return;
 
     // Ensure we have at least 2 samples for rate calculation
     // If we only have 1, duplicate it (creates flat signal)
-    if(_size == 1)
+    if(_buf.size() == 1)
     {
       // Duplicate the single sample at current time
-      const std::size_t tail = (_head + _size) % _physCap;
-      _buf[tail] = {_lastValue, 0.0, _totalTime}; // dt = 0, same time
-      ++_size;
+      _buf.push_back({_lastValue, 0.0, _totalTime}); // dt = 0, same time
       // _sumDt stays 0, _sumTime stays 0
       return;
     }
@@ -102,7 +94,7 @@ void RateOfChange::apply_window_policy()
 
     // Calculate time span from oldest to newest
     double newestTime = nth_newest_sample(0).t;
-    double oldestTime = _buf[_head].t;
+    double oldestTime = _buf.front().t;
     double windowSpan = newestTime - oldestTime;
 
     // If window span exceeds max time, we need to adjust
@@ -110,21 +102,21 @@ void RateOfChange::apply_window_policy()
     {
       // Option 1: Drop oldest samples until window fits
       // But we must keep at least 2 samples
-      while(_size > 2 && windowSpan > _maxTime)
+      while(_buf.size() > 2 && windowSpan > _maxTime)
       {
         drop_oldest_sample();
 
-        if(_size >= 2)
+        if(_buf.size() >= 2)
         {
           newestTime = nth_newest_sample(0).t;
-          oldestTime = _buf[_head].t;
+          oldestTime = _buf.front().t;
           windowSpan = newestTime - oldestTime;
         }
       }
 
       // If after dropping we still have too large a window,
       // it means our two samples are too far apart
-      if(_size >= 2 && windowSpan > _maxTime)
+      if(_buf.size() >= 2 && windowSpan > _maxTime)
       {
         // Replace oldest sample with a synthetic sample
         // that's exactly _maxTime seconds before newest
@@ -132,7 +124,7 @@ void RateOfChange::apply_window_policy()
 
         // Update oldest sample
         double newDt = newestTime - targetOldestTime;
-        _buf[_head] = {_lastValue, newDt, targetOldestTime};
+        _buf.front() = {_lastValue, newDt, targetOldestTime};
 
         // Recalculate sums
         _sumDt = newDt; // Only one dt between the two samples
@@ -188,7 +180,7 @@ void RateOfChange::update_window_from_params()
 float RateOfChange::delta_per(int unit) const
 {
   // Need at least 2 samples to compute rate
-  if(_size < 2)
+  if(_buf.size() < 2)
     return 0.0f; // Not enough data → rate = 0
 
   // Denominator check
@@ -196,7 +188,7 @@ float RateOfChange::delta_per(int unit) const
   {
     // If dt is 0, rate is either infinite or undefined
     // For held values (identical timestamps), rate should be 0
-    const Sample& a = _buf[_head];
+    const Sample& a = _buf.front();
     const Sample& b = nth_newest_sample(0);
 
     if(a.x == b.x)
@@ -205,7 +197,7 @@ float RateOfChange::delta_per(int unit) const
       return 0.0f; // Could also return large number, but 0 is safer
   }
 
-  const Sample& a = _buf[_head];          // oldest
+  const Sample& a = _buf.front();          // oldest
   const Sample& b = nth_newest_sample(0); // newest
 
   const double dx = static_cast<double>(b.x) - static_cast<double>(a.x);
@@ -242,14 +234,14 @@ void RateOfChange::prepare(halp::setup info)
 {
   setup = info;
 
+  // Filled once so that the audio thread does not fault on untouched pages.
   _buf.assign(_physCap, Sample{0.0f, 0.0, 0.0});
+  _buf.clear();
 
   // Initialize from inputs
   _cap = static_cast<std::size_t>(inputs.sample_count);
   _maxTime = static_cast<double>(inputs.time_window);
 
-  _head = 0;
-  _size = 0;
   _sumDt = 0.0;
   _sumTime = 0.0;
   _totalTime = 0.0;
@@ -296,7 +288,7 @@ void RateOfChange::operator()(halp::tick t)
   outputs.out = delta_per(inputs.output_units.value);
 
   // update diagnostic outputs
-  outputs.actual_samples = static_cast<int>(_size);
+  outputs.actual_samples = static_cast<int>(_buf.size());
   outputs.actual_time = static_cast<float>(_sumTime);
 }
 
