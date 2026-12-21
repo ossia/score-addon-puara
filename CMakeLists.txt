@@ -28,7 +28,7 @@ if(NOT Avendish_FOUND)
   FetchContent_Declare(
     Avendish
     GIT_REPOSITORY "https://github.com/celtera/avendish"
-    GIT_TAG e6b99f3d8ccfce3fad55833d14949af545bfc1c3)
+    GIT_TAG e5a3ae5c68f3e4824c057a4a92844ca3e2e95939)
   FetchContent_Populate(Avendish)
   list(APPEND CMAKE_PREFIX_PATH "${avendish_SOURCE_DIR}")
   find_package(Avendish REQUIRED)
