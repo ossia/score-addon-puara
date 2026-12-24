@@ -5,7 +5,7 @@ namespace puara_gestures::objects
 
 void ButtonAvnd::operator()()
 {
-  const int current_button_state = inputs.button_input;
+  const float current_button_state = inputs.button_input;
 
   this->impl.threshold = inputs.threshold_param;
   this->impl.countInterval = inputs.count_interval_param;
