@@ -12,6 +12,7 @@ This addon adds the following processes in your library, under categories such a
 - BioData Skin Conductance: Analyzes a skin conductance signal to get its tonic (SCL) and phasic (SCR) components.
 - Button Processor: Detects single taps, double taps, triple taps, and holds from a simple button input.
 - Gesture Recognizer: A comprehensive node for analyzing IMU and biodata to get jab, shake, tilt, roll, heart rate, and GSR values simultaneously.
+- IMU Calibration: Calibrates the accelerometer, the gyroscope, and the magnetometer of any IMU from one movement, corrects the readings, and gives the orientation of the instrument.
 - Jab (1D, 2D, 3D): Detects sharp, sudden "jab" motions using accelerometer data on one, two, or three axes. Each jab sends one value with its direction (sign) and its strength.
 - Leaky Integrator: A simple utility node for smoothing signals over time.
 - Peak Detection: A versatile node to detect peaks in any continuous data stream.

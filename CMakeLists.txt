@@ -161,9 +161,6 @@ endif()
 target_sources(score_addon_puara
   PRIVATE
 
-  3rdparty/puara-gestures/3rdparty/IMU_Sensor_Fusion/imu_orientation.h
-  3rdparty/puara-gestures/3rdparty/IMU_Sensor_Fusion/imu_orientation.cpp
-
   3rdparty/puara-gestures/include/puara/descriptors/button.h
   3rdparty/puara-gestures/include/puara/descriptors/jab.h
   3rdparty/puara-gestures/include/puara/descriptors/roll.h
@@ -210,34 +207,9 @@ target_include_directories(score_addon_puara
   3rdparty/puara-gestures/include/
 )
 
-# IMU_Sensor_Fusion is included as <IMU_Sensor_Fusion/imu_orientation.h>, so its
-# parent directory has to be on the include path. That parent also holds a
-# complete vendored Boost, and exposing it means every <boost/...> these targets
-# reach - including the ones they never asked for, pulled in through score's own
-# headers - resolves there rather than to the Boost everything else is built
-# against. Two Boost versions then meet in one link, sharing mangled names
-# without sharing definitions, which is an ODR violation whatever it happens to
-# do at link time. It bit as an undefined
-# boost::asio::detail::winsock_init_base::startup once libossia moved to Boost
-# 1.91 and began versioning Asio's symbols: score's Asio was namespaced, the
-# vendored 1.86 had no such notion.
-#
-# So when an external Boost exists, expose IMU_Sensor_Fusion on its own, through
-# a directory in the build tree that holds nothing else. The vendored tree stays
-# where it is and still covers the case it was meant for - no external Boost at
-# all - where it is the only Boost in the build and cannot shadow anything.
-#
-# Prepending the external Boost instead does not work: it is already on these
-# targets as a SYSTEM directory, inherited from score, and -isystem paths are
-# searched after -I ones, so it loses to the vendored directory no matter where
-# it is declared.
-if(Boost_INCLUDE_DIR)
-  set(PUARA_IMU_INCLUDE_DIR "${CMAKE_CURRENT_BINARY_DIR}/puara-3rdparty-include")
-  file(COPY
-    "${CMAKE_CURRENT_SOURCE_DIR}/3rdparty/puara-gestures/3rdparty/IMU_Sensor_Fusion"
-    DESTINATION "${PUARA_IMU_INCLUDE_DIR}")
-  target_include_directories(score_addon_puara PUBLIC "${PUARA_IMU_INCLUDE_DIR}")
-else()
+# The vendored Boost only covers the builds that have no other one. Next to
+# another Boost it would shadow it, and two versions would meet in one link.
+if(NOT Boost_INCLUDE_DIR)
   target_include_directories(score_addon_puara PUBLIC 3rdparty/puara-gestures/3rdparty/)
 endif()
 
@@ -535,9 +507,22 @@ avnd_addon_object(
     Puara/SweepAvnd.hpp
     Puara/SweepAvnd.cpp)
 
+# The readings arrive as messages with a list, which the Pd and Max back-ends of
+# Avendish cannot convert yet (https://github.com/celtera/avendish/issues/250).
+set(PUARA_IMU_CALIBRATION_BACKENDS ${PUARA_STANDALONE_BACKENDS})
+list(REMOVE_ITEM PUARA_IMU_CALIBRATION_BACKENDS pd max)
+avnd_addon_object(
+  BASE score_addon_puara
+  C_NAME puara_imu_calibration
+  CLASS ImuCalibrationAvnd
+  NAMESPACE puara_gestures::objects
+  BACKENDS ${PUARA_IMU_CALIBRATION_BACKENDS}
+  SOURCES
+    Puara/ImuCalibrationAvnd.hpp
+    Puara/ImuCalibrationAvnd.cpp)
+
 if(COMMAND score_register_license)
   score_register_license(puara-gestures URL "https://github.com/Puara/puara-gestures" FILES "${CMAKE_CURRENT_SOURCE_DIR}/3rdparty/puara-gestures/LICENSE")
-  score_register_license(IMU_Sensor_Fusion FILES "${CMAKE_CURRENT_SOURCE_DIR}/3rdparty/puara-gestures/3rdparty/IMU_Sensor_Fusion/LICENSE.md")
   score_register_license(BioData URL "https://github.com/eringee/BioData"
     NOTICES "${CMAKE_CURRENT_SOURCE_DIR}/3rdparty/BioData/src/SkinConductance.h"
     FILES "${CMAKE_CURRENT_SOURCE_DIR}/3rdparty/BioData/LICENSE")
