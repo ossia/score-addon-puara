@@ -507,12 +507,16 @@ avnd_addon_object(
     Puara/SweepAvnd.hpp
     Puara/SweepAvnd.cpp)
 
+# The readings arrive as messages with a list, which the Pd and Max back-ends of
+# Avendish cannot convert yet (https://github.com/celtera/avendish/issues/250).
+set(PUARA_IMU_CALIBRATION_BACKENDS ${PUARA_STANDALONE_BACKENDS})
+list(REMOVE_ITEM PUARA_IMU_CALIBRATION_BACKENDS pd max)
 avnd_addon_object(
   BASE score_addon_puara
   C_NAME puara_imu_calibration
   CLASS ImuCalibrationAvnd
   NAMESPACE puara_gestures::objects
-  BACKENDS ${PUARA_STANDALONE_BACKENDS}
+  BACKENDS ${PUARA_IMU_CALIBRATION_BACKENDS}
   SOURCES
     Puara/ImuCalibrationAvnd.hpp
     Puara/ImuCalibrationAvnd.cpp)
